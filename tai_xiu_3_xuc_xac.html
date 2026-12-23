@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tài Xỉu 3 Xúc Xắc - Xu Ảo</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e34;--gold:#f7c948;--muted:#9eacc8;--green:#21c58e;--red:#ff6376}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2b4b,#080d19 65%);color:#f5f7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:22px}
+.wrap{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{font-weight:900;font-size:24px;letter-spacing:.5px}.brand span{color:var(--gold)}
+.balance{background:#1b2944;border:1px solid #35496c;border-radius:14px;padding:10px 15px;color:var(--gold);font-weight:800}
+.notice{background:#302817;border:1px solid #665125;color:#f8d98b;padding:11px 14px;border-radius:12px;font-size:13px;margin-bottom:18px}
+.card{background:linear-gradient(145deg,#192540,#111a2d);border:1px solid #2b3b5b;border-radius:20px;padding:22px;box-shadow:0 18px 50px #0005}
+h1{font-size:24px;margin:0 0 6px;text-align:center} .sub{text-align:center;color:var(--muted);margin:0 0 22px}
+.dice-area{display:flex;justify-content:center;gap:15px;padding:20px 0 12px;min-height:125px;align-items:center}
+.die{width:76px;height:76px;background:#fff;border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;gap:3px;box-shadow:0 7px 0 #c8d0df,0 12px 25px #0005}
+.dot{background:#17233a;border-radius:50%;align-self:center;justify-self:center;width:12px;height:12px;opacity:0}.dot.on{opacity:1}
+.result{text-align:center;font-size:18px;font-weight:800;min-height:30px;margin:9px 0 18px}.result small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:4px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.choice{border:2px solid #354663;border-radius:14px;padding:16px;text-align:center;cursor:pointer;background:#111b30;transition:.15s}
+.choice strong{display:block;font-size:22px}.choice small{color:var(--muted)}
+.choice.selected{border-color:var(--gold);background:#3a3018;box-shadow:0 0 0 2px #f7c94822}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 7px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #3b4c6c;background:#0c1425;color:white;font-size:17px;outline:none}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.quick button{background:#263653;border:1px solid #3b4d6c;color:#e8efff;border-radius:9px;padding:8px 12px;cursor:pointer}
+.mainbtn{width:100%;border:0;border-radius:13px;background:linear-gradient(90deg,#f7c948,#f0a928);color:#241b08;font-weight:900;font-size:17px;padding:15px;margin-top:18px;cursor:pointer}
+.mainbtn:disabled{opacity:.5;cursor:not-allowed}
+.secondary{width:100%;margin-top:10px;background:transparent;border:1px solid #3b4d6c;color:#dce6fb;padding:11px;border-radius:11px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#101a2d;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:19px}.stat span{font-size:12px;color:var(--muted)}
+.history{margin-top:20px}.history h2{font-size:17px}.rowhist{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #293750;font-size:13px}.win{color:var(--green);font-weight:800}.lose{color:var(--red);font-weight:800}.empty{color:var(--muted);text-align:center;padding:18px;font-size:13px}
+@media(max-width:500px){body{padding:14px}.card{padding:17px}.die{width:66px;height:66px}.dot{width:10px;height:10px}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">🎲 <span>TÀI XỈU</span> 3 XÚC XẮC</div><div class="balance">🪙 <span id="balance">10.000</span> xu</div></div>
+ <div class="notice">⚠️ Bản mô phỏng giải trí: chỉ dùng xu ảo, không có tiền thật, nạp tiền hoặc rút tiền.</div>
+ <main class="card">
+  <h1>THỬ VẬN MAY CỦA BẠN</h1><p class="sub">Chọn Tài hoặc Xỉu rồi tung 3 viên xúc xắc</p>
+  <div class="dice-area" id="diceArea">
+   <div class="die" id="die0"></div><div class="die" id="die1"></div><div class="die" id="die2"></div>
+  </div>
+  <div class="result" id="result">Chờ bạn đặt cược<small>Tổng điểm từ 3 đến 18</small></div>
+  <div class="choices">
+   <div class="choice" id="tai" onclick="choose('Tài')"><strong>⬆️ TÀI</strong><small>Tổng điểm 11–17</small></div>
+   <div class="choice" id="xiu" onclick="choose('Xỉu')"><strong>⬇️ XỈU</strong><small>Tổng điểm 4–10</small></div>
+  </div>
+  <label for="bet">Số xu muốn cược</label><input id="bet" type="number" min="1" step="1" value="500" inputmode="numeric">
+  <div class="quick">
+   <button onclick="setBet(100)">100</button><button onclick="setBet(500)">500</button><button onclick="setBet(1000)">1.000</button><button onclick="setBet(2000)">2.000</button><button onclick="setBet('half')">½ số dư</button>
+  </div>
+  <button class="mainbtn" id="roll" onclick="play()">🎲 TUNG XÚC XẮC</button>
+  <button class="secondary" onclick="resetGame()">↻ Chơi lại từ đầu (10.000 xu)</button>
+  <div class="stats">
+   <div class="stat"><b id="rounds">0</b><span>Số ván</span></div>
+   <div class="stat"><b id="wins">0</b><span>Thắng</span></div>
+   <div class="stat"><b id="winrate">0%</b><span>Tỷ lệ thắng</span></div>
+  </div>
+  <div class="history"><h2>📜 Lịch sử ván chơi</h2><div id="history"><div class="empty">Chưa có ván nào. Hãy thử chơi nhé!</div></div></div>
+ </main>
+</div>
+<script>
+let balance=10000, selected='', rounds=0, wins=0, busy=false;
+const fmt=n=>Math.max(0,n).toLocaleString('vi-VN');
+function renderDie(el,n){
+ const patterns={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ el.innerHTML='';
+ for(let i=0;i<9;i++){const d=document.createElement('i');d.className='dot'+(patterns[n].includes(i)?' on':'');el.appendChild(d)}
+}
+function dice(vals){vals.forEach((v,i)=>renderDie(document.getElementById('die'+i),v))}
+dice([1,2,3]);
+function choose(v){selected=v;document.getElementById('tai').classList.toggle('selected',v==='Tài');document.getElementById('xiu').classList.toggle('selected',v==='Xỉu')}
+function setBet(v){document.getElementById('bet').value=v==='half'?Math.floor(balance/2):v}
+function update(){document.getElementById('balance').textContent=fmt(balance);document.getElementById('rounds').textContent=rounds;document.getElementById('wins').textContent=wins;document.getElementById('winrate').textContent=rounds?Math.round(wins/rounds*100)+'%':'0%'}
+function play(){
+ if(busy)return;
+ const bet=Number(document.getElementById('bet').value);
+ if(!selected){alert('Bạn hãy chọn Tài hoặc Xỉu trước nhé!');return}
+ if(!Number.isInteger(bet)||bet<1){alert('Số xu cược phải là số nguyên lớn hơn 0.');return}
+ if(bet>balance){alert('Bạn không đủ xu ảo để cược.');return}
+ busy=true;document.getElementById('roll').disabled=true;
+ document.getElementById('result').textContent='🎲 Đang tung xúc xắc...';
+ let ticks=0, final=[1,1,1];
+ const timer=setInterval(()=>{
+  final=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];dice(final);
+  if(++ticks>=12){clearInterval(timer);finish(final,bet)}
+ },90);
+}
+function finish(vals,bet){
+ const sum=vals.reduce((a,b)=>a+b,0);
+ // Quy ước mô phỏng phổ biến: bộ ba là trường hợp đặc biệt, không tính Tài/Xỉu.
+ const triple=vals[0]===vals[1]&&vals[1]===vals[2];
+ const outcome=triple?'Bộ ba':(sum>=11?'Tài':'Xỉu');
+ const won=!triple&&outcome===selected;
+ if(won){balance+=bet;wins++}else{balance-=bet}
+ rounds++;
+ const result=document.getElementById('result');
+ result.innerHTML=`${triple?'🎯 BỘ BA!':won?'🎉 BẠN THẮNG!':'😢 BẠN THUA!'}<small>${vals.join(' · ')} = ${sum} điểm · Kết quả: ${outcome}</small>`;
+ const hist=document.getElementById('history');
+ if(rounds===1)hist.innerHTML='';
+ const item=document.createElement('div');item.className='rowhist';
+ const left=document.createElement('span');left.textContent=`Ván ${rounds} · ${selected} · cược ${fmt(bet)} xu`;
+ const right=document.createElement('span');right.className=won?'win':'lose';right.textContent=triple?`Bộ ba · -${fmt(bet)}`:won?`+${fmt(bet)} xu`:`-${fmt(bet)} xu`;
+ item.append(left,right);hist.prepend(item);
+ update();busy=false;document.getElementById('roll').disabled=false;
+ if(balance===0){result.innerHTML+=' <small>Hết xu ảo! Bạn có thể chọn “Chơi lại từ đầu”.</small>'}
+}
+function resetGame(){
+ if(busy)return;
+ if(!confirm('Đặt lại số dư về 10.000 xu và xóa lịch sử?'))return;
+ balance=10000;rounds=0;wins=0;selected='';choose('');dice([1,2,3]);
+ document.getElementById('bet').value=500;document.getElementById('result').innerHTML='Chờ bạn đặt cược<small>Tổng điểm từ 3 đến 18</small>';
+ document.getElementById('history').innerHTML='<div class="empty">Chưa có ván nào. Hãy thử chơi nhé!</div>';update();
+}
+update();
+</script>
+</body>
+</html>
